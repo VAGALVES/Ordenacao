@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Java Lab · VS Educação</title>
+<style>
+  :root{
+    --paper:#F6F4EE;
+    --paper-2:#EFEBE0;
+    --ink:#1F2420;
+    --ink-soft:#5A6058;
+    --pine:#2F5D4E;
+    --pine-light:#E3ECE7;
+    --amber:#C97A2B;
+    --amber-light:#F6E6D3;
+    --red:#A3402F;
+    --red-light:#F3E1DC;
+    --line:#D9D4C5;
+    --mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    --serif: Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    -webkit-tap-highlight-color:transparent;
+    overscroll-behavior-y:none;
+  }
+  body{ padding-bottom:40px; }
+
+  ::selection{ background:var(--pine-light); }
+
+  /* ---------- Header ---------- */
+  header.app-head{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:14px 16px 0;
+  }
+  .brand{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .brand h1{
+    font-family:var(--serif);
+    font-size:19px;
+    font-weight:700;
+    margin:0;
+    letter-spacing:0.2px;
+  }
+  .brand .tag{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--ink-soft);
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+
+  nav.tabs{
+    display:flex;
+    gap:4px;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+    padding-bottom:10px;
+  }
+  nav.tabs::-webkit-scrollbar{ display:none; }
+  nav.tabs button{
+    flex:0 0 auto;
+    background:none;
+    border:none;
+    border-bottom:2px solid transparent;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink-soft);
+    padding:6px 10px 8px;
+    white-space:nowrap;
+    cursor:pointer;
+  }
+  nav.tabs button.active{
+    color:var(--pine);
+    border-bottom-color:var(--pine);
+    font-weight:700;
+  }
+
+  /* ---------- Layout ---------- */
+  main{ padding:18px 16px 8px; max-width:720px; margin:0 auto; }
+  section.topic{ display:none; }
+  section.topic.active{ display:block; animation:fadein .25s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--pine);
+    margin:0 0 4px;
+  }
+  h2.topic-title{
+    font-family:var(--serif);
+    font-size:24px;
+    margin:0 0 14px;
+    line-height:1.25;
+  }
+  h3.sub{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:15px;
+    margin:22px 0 8px;
+    color:var(--ink);
+  }
+  p{ font-size:14.5px; line-height:1.6; color:var(--ink); margin:0 0 10px; }
+  p.muted{ color:var(--ink-soft); font-size:13px; }
+
+  .card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-bottom:12px;
+  }
+  .card.pine{ background:var(--pine-light); border-color:#c9dcd3; }
+  .card.amber{ background:var(--amber-light); border-color:#ecd2ac; }
+
+  pre{
+    background:#22271F;
+    color:#E8E6DC;
+    font-family:var(--mono);
+    font-size:12.5px;
+    line-height:1.55;
+    padding:38px 14px 14px;
+    border-radius:8px;
+    overflow-x:auto;
+    margin:0 0 12px;
+    -webkit-overflow-scrolling:touch;
+    position:relative;
+  }
+  pre .c{ color:#7FA98F; } /* comment */
+  pre .k{ color:#E0A45C; } /* keyword */
+  pre .s{ color:#9CC2A8; } /* string */
+  pre .t{ color:#C9A66B; } /* type */
+
+  .pre-wrap{ position:relative; }
+  .copy-btn{
+    position:absolute;
+    top:8px; right:8px;
+    background:rgba(246,244,238,0.12);
+    border:1px solid rgba(246,244,238,0.25);
+    color:#E8E6DC;
+    font-family:var(--sans);
+    font-size:11px;
+    font-weight:700;
+    padding:5px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    z-index:2;
+    transition:background-color .15s ease;
+  }
+  .copy-btn:active{ background:rgba(246,244,238,0.22); }
+  .copy-btn svg{ width:12px; height:12px; flex:0 0 auto; }
+  .copy-btn.copied{ background:var(--pine); border-color:var(--pine); color:#fff; }
+
+  code.inline{
+    font-family:var(--mono);
+    font-size:12.5px;
+    background:var(--paper-2);
+    padding:1px 5px;
+    border-radius:4px;
+  }
+
+  ul.points{ margin:0 0 12px; padding-left:0; list-style:none; }
+  ul.points li{
+    font-size:14px;
+    line-height:1.55;
+    padding:6px 0 6px 18px;
+    position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  ul.points li:last-child{ border-bottom:none; }
+  ul.points li::before{
+    content:"›";
+    position:absolute; left:0; top:6px;
+    color:var(--pine);
+    font-weight:700;
+  }
+
+  table.cmp{
+    width:100%;
+    border-collapse:collapse;
+    font-size:13px;
+    margin-bottom:14px;
+  }
+  table.cmp th, table.cmp td{
+    border:1px solid var(--line);
+    padding:8px 10px;
+    text-align:left;
+  }
+  table.cmp th{
+    background:var(--paper-2);
+    font-family:var(--mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+  }
+  table.cmp td.num{ font-family:var(--mono); text-align:center; }
+
+  .complexity-pill{
+    display:inline-block;
+    font-family:var(--mono);
+    font-size:11px;
+    padding:2px 8px;
+    border-radius:20px;
+    background:var(--paper-2);
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Quiz ---------- */
+  .quiz-box{
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-top:18px;
+    background:#fff;
+  }
+  .quiz-q{ font-weight:700; font-size:14px; margin-bottom:10px; }
+  .quiz-opt{
+    display:block; width:100%;
+    text-align:left;
+    border:1px solid var(--line);
+    background:var(--paper);
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:13.5px;
+    margin-bottom:8px;
+    cursor:pointer;
+    font-family:var(--sans);
+  }
+  .quiz-opt.correct{ background:var(--pine-light); border-color:var(--pine); }
+  .quiz-opt.wrong{ background:var(--red-light); border-color:var(--red); }
+  .quiz-feedback{ font-size:13px; margin-top:8px; display:none; }
+  .quiz-nav{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+  .quiz-progress{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .btn{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:13px;
+    padding:8px 16px;
+    border-radius:8px;
+    border:1px solid var(--pine);
+    background:var(--pine);
+    color:#fff;
+    cursor:pointer;
+  }
+  .btn:disabled{ opacity:0.35; }
+  .btn.ghost{ background:none; color:var(--pine); }
+
+  /* ---------- Sorting visualizer ---------- */
+  .sort-controls{
+    display:flex; flex-wrap:wrap; gap:8px;
+    margin-bottom:12px;
+  }
+  select.algo-select{
+    flex:1 1 100%;
+    font-family:var(--mono);
+    font-size:13px;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+  }
+  input.array-input{
+    flex:1 1 100%;
+    font-family:var(--mono);
+    font-size:14px;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink);
+  }
+  .row-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+  .row-btns .btn, .row-btns button.btn{ flex:1; }
+
+  .viz-stage{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 12px 8px;
+    margin:14px 0;
+  }
+  .bars{
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    height:160px;
+    padding:0 4px;
+  }
+  .bar{
+    flex:1;
+    background:var(--ink-soft);
+    border-radius:3px 3px 0 0;
+    position:relative;
+    min-width:6px;
+    transition: height .15s ease, background-color .15s ease;
+  }
+  .bar.compare{ background:var(--amber); }
+  .bar.swap{ background:var(--red); }
+  .bar.sorted{ background:var(--pine); }
+  .bar.pivot{ background:#7C4DA6; }
+  .bar-label{
+    position:absolute;
+    bottom:-18px;
+    left:0; right:0;
+    text-align:center;
+    font-family:var(--mono);
+    font-size:9px;
+    color:var(--ink-soft);
+  }
+  .viz-meta{
+    display:flex; justify-content:space-between;
+    font-family:var(--mono); font-size:11px;
+    color:var(--ink-soft);
+    padding:22px 4px 4px;
+  }
+  .viz-meta b{ color:var(--ink); }
+
+  .playback{
+    display:flex; align-items:center; gap:10px;
+    margin-top:10px;
+  }
+  .playback button{
+    width:38px; height:38px;
+    border-radius:50%;
+    border:1px solid var(--pine);
+    background:#fff;
+    color:var(--pine);
+    font-size:14px;
+    cursor:pointer;
+    flex:0 0 auto;
+  }
+  .playback button.primary{ background:var(--pine); color:#fff; }
+  .speed-wrap{ flex:1; display:flex; align-items:center; gap:6px; }
+  .speed-wrap input[type=range]{ flex:1; }
+  .speed-wrap span{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); width:36px; }
+
+  .step-note{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--ink);
+    background:var(--paper-2);
+    border-radius:6px;
+    padding:8px 10px;
+    margin-top:10px;
+    min-height:36px;
+  }
+
+  .legend{ display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; }
+  .legend span{
+    display:inline-flex; align-items:center; gap:5px;
+    font-size:11px; color:var(--ink-soft); font-family:var(--mono);
+  }
+  .legend i{ width:10px; height:10px; border-radius:2px; display:inline-block; }
+
+  /* ---------- Search visualizer (células estilo "simulador de busca") ---------- */
+  .search-cells{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:6px 2px 16px;
+    justify-content:flex-start;
+  }
+  .scell{
+    flex:0 0 auto;
+    width:58px;
+    text-align:center;
+  }
+  .scell .box{
+    height:52px;
+    border-radius:8px;
+    border:1.5px solid var(--line);
+    background:var(--pine-light);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:16px;
+    color:var(--ink);
+    transition: background-color .2s ease, border-color .2s ease, transform .15s ease;
+  }
+  .scell .idx{
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--ink-soft);
+    margin-top:4px;
+  }
+  .scell.active .box{ background:var(--pine-light); border-color:#9fc3b4; }
+  .scell.mid .box{ background:var(--amber-light); border-color:var(--amber); transform:scale(1.06); }
+  .scell.discarded .box{ background:var(--paper-2); border-color:var(--line); color:var(--ink-soft); opacity:0.55; }
+  .scell.found .box{ background:#DCEFE2; border-color:var(--pine); color:var(--pine); }
+  .scell.compare .box{ background:var(--amber-light); border-color:var(--amber); }
+
+  .search-explain{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-top:14px;
+  }
+  .search-explain b.headline{
+    display:block;
+    font-size:14.5px;
+    margin-bottom:8px;
+  }
+  .search-explain p{ font-size:13.5px; margin-bottom:6px; }
+
+  .search-history{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 16px;
+    margin-top:14px;
+    max-height:160px;
+    overflow-y:auto;
+  }
+  .hist-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+    position:sticky;
+    top:-14px;
+    background:#fff;
+    padding-top:2px;
+  }
+  .search-history .hist-title{
+    font-weight:700;
+    font-size:14px;
+    margin-bottom:0;
+  }
+  .copy-btn.light{
+    position:static;
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    color:var(--ink-soft);
+  }
+  .copy-btn.light:active{ background:var(--line); }
+  .copy-btn.light.copied{ background:var(--pine); border-color:var(--pine); color:#fff; }
+  .search-history .hist-line{
+    font-size:13px;
+    color:var(--ink);
+    padding:5px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .search-history .hist-line:last-child{ border-bottom:none; }
+  .search-history .hist-line:last-child{ font-weight:700; color:var(--pine); }
+
+  footer{
+    text-align:center;
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--ink-soft);
+    padding:24px 16px 8px;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <div class="brand">
+    <h1>Java Lab</h1>
+    <span class="tag">VS Educação</span>
+  </div>
+  <nav class="tabs" id="tabNav"></nav>
+</header>
+
+<main id="main"></main>
+
+<footer>VS Educação · Java Lab · estudo individual</footer>
+
+<script>
+// content.js — Conteúdo teórico e quizzes dos tópicos Java
+// Cada tópico tem: id, label (aba), html (corpo) e quiz (array de perguntas)
+
+const TOPICS = [
+
+// ============================================================
+// 1. ARRAYS MULTIDIMENSIONAIS
+// ============================================================
+{
+  id: "arrays",
+  label: "Arrays N-dim",
+  html: `
+    <p class="eyebrow">Tópico 01</p>
+    <h2 class="topic-title">Arrays multidimensionais</h2>
+
+    <p>Em Java, um array multidimensional é, na prática, um <b>array de arrays</b> — não existe uma matriz "nativa" como em outras linguagens. Isso tem uma consequência direta: cada linha pode ter um tamanho diferente (array <i>jagged</i>).</p>
+
+    <h3 class="sub">Declaração e inicialização</h3>
+    <pre><span class="c">// Matriz 3x4 retangular</span>
+<span class="t">int</span>[][] matriz = <span class="k">new</span> <span class="t">int</span>[3][4];
+
+<span class="c">// Inicialização direta</span>
+<span class="t">int</span>[][] notas = {
+    {7, 8, 9},
+    {6, 7, 5},
+    {10, 9, 8}
+};
+
+<span class="c">// Array jagged (linhas de tamanhos diferentes)</span>
+<span class="t">int</span>[][] jagged = <span class="k">new</span> <span class="t">int</span>[3][];
+jagged[0] = <span class="k">new</span> <span class="t">int</span>[]{1, 2};
+jagged[1] = <span class="k">new</span> <span class="t">int</span>[]{3, 4, 5, 6};
+jagged[2] = <span class="k">new</span> <span class="t">int</span>[]{7};</pre>
+
+    <h3 class="sub">Percorrendo</h3>
+    <pre><span class="c">// Acesso indexado clássico</span>
+<span class="k">for</span> (<span class="t">int</span> i = 0; i &lt; matriz.length; i++) {
+    <span class="k">for</span> (<span class="t">int</span> j = 0; j &lt; matriz[i].length; j++) {
+        System.out.print(matriz[i][j] + <span class="s">" "</span>);
+    }
+}
+
+<span class="c">// for-each (não dá pra alterar o valor original)</span>
+<span class="k">for</span> (<span class="t">int</span>[] linha : matriz) {
+    <span class="k">for</span> (<span class="t">int</span> valor : linha) {
+        System.out.print(valor + <span class="s">" "</span>);
+    }
+}</pre>
+
+    <div class="card pine">
+      <b>Ponto-chave de prova:</b> <code class="inline">matriz.length</code> retorna o número de <b>linhas</b>. <code class="inline">matriz[i].length</code> retorna o número de colunas <b>daquela linha específica</b> — essencial em arrays jagged, onde cada linha pode ter um length diferente.
+    </div>
+
+    <h3 class="sub">Utilitários de java.util.Arrays para N-dim</h3>
+    <ul class="points">
+      <li><code class="inline">Arrays.deepToString(matriz)</code> — imprime arrays multidimensionais corretamente (o <code class="inline">toString()</code> comum mostra apenas o hashcode de cada sub-array)</li>
+      <li><code class="inline">Arrays.fill(linha, valor)</code> — preenche uma linha específica</li>
+      <li>Não existe <code class="inline">Arrays.sort()</code> direto para matriz 2D — é preciso ordenar linha por linha, ou usar um <code class="inline">Comparator</code> customizado se quiser ordenar as linhas entre si</li>
+    </ul>
+  `,
+  quiz: [
+    {
+      q: "Qual a saída de System.out.println(matriz) para um int[][] matriz, sem usar Arrays.deepToString?",
+      options: [
+        "Os valores formatados como matriz",
+        "Algo como [[I@1b6d3586 (endereço/hashcode do array)",
+        "Erro de compilação",
+        "Uma exceção em tempo de execução"
+      ],
+      correct: 1,
+      explain: "Arrays não sobrescrevem toString(). Para int[][] o resultado mostra o tipo ([[I = array de array de int) seguido do hashcode. Por isso se usa Arrays.deepToString() para depuração legível."
+    },
+    {
+      q: "Em um array jagged int[][] m = new int[3][], o que m[1].length retorna?",
+      options: [
+        "Sempre 3, pois é o tamanho da primeira dimensão",
+        "0, pois a linha não foi inicializada",
+        "NullPointerException, se m[1] ainda não recebeu um array",
+        "Depende do array que foi atribuído a m[1]"
+      ],
+      correct: 3,
+      explain: "Em array jagged, cada m[i] é um array independente. Se m[1] não foi inicializado com 'new int[N]', acessar .length lança NullPointerException; se foi, retorna o tamanho daquele array específico."
+    },
+    {
+      q: "Qual é a forma correta de percorrer uma matriz com for-each quando você precisa MODIFICAR os valores originais?",
+      options: [
+        "for (int[] linha : matriz) { for (int v : linha) v *= 2; }",
+        "for (int i=0;i<matriz.length;i++) for (int j=0;j<matriz[i].length;j++) matriz[i][j] *= 2;",
+        "Arrays.stream(matriz).forEach(v -> v *= 2);",
+        "for-each nunca permite alterar valores em Java"
+      ],
+      correct: 1,
+      explain: "for-each trabalha com cópias de valores (para tipos primitivos), então alterar 'v' dentro do loop não afeta o array original. É necessário o acesso indexado matriz[i][j] para alterar de fato."
+    }
+  ]
+},
+
+// ============================================================
+// 2. PESQUISA E ORDENAÇÃO (teoria — a prática fica no visualizador)
+// ============================================================
+{
+  id: "search-sort",
+  label: "Pesquisa & Ordenação",
+  html: `
+    <p class="eyebrow">Tópico 02</p>
+    <h2 class="topic-title">Métodos de pesquisa e ordenação</h2>
+
+    <p>Aqui a teoria fica enxuta de propósito — a aba <b>Visualizador</b> é onde você vê os algoritmos de ordenação rodando passo a passo com os números que você escolher. Esta seção cobre o que normalmente cai em prova: complexidade, pré-condições e os métodos prontos de <code class="inline">java.util.Arrays</code>.</p>
+
+    <h3 class="sub">Busca linear vs. busca binária</h3>
+    <table class="cmp">
+      <tr><th>Critério</th><th>Linear</th><th>Binária</th></tr>
+      <tr><td>Pré-condição</td><td class="num">nenhuma</td><td class="num">array ordenado</td></tr>
+      <tr><td>Complexidade</td><td class="num">O(n)</td><td class="num">O(log n)</td></tr>
+      <tr><td>Ideia</td><td>percorre elemento a elemento</td><td>divide o espaço de busca pela metade a cada passo</td></tr>
+    </table>
+
+    <pre><span class="c">// Busca linear</span>
+<span class="k">static</span> <span class="t">int</span> buscaLinear(<span class="t">int</span>[] v, <span class="t">int</span> alvo) {
+    <span class="k">for</span> (<span class="t">int</span> i = 0; i &lt; v.length; i++) {
+        <span class="k">if</span> (v[i] == alvo) <span class="k">return</span> i;
+    }
+    <span class="k">return</span> -1;
+}
+
+<span class="c">// Busca binária (array deve estar ordenado!)</span>
+<span class="k">static</span> <span class="t">int</span> buscaBinaria(<span class="t">int</span>[] v, <span class="t">int</span> alvo) {
+    <span class="t">int</span> ini = 0, fim = v.length - 1;
+    <span class="k">while</span> (ini &lt;= fim) {
+        <span class="t">int</span> meio = (ini + fim) / 2;
+        <span class="k">if</span> (v[meio] == alvo) <span class="k">return</span> meio;
+        <span class="k">if</span> (v[meio] &lt; alvo) ini = meio + 1;
+        <span class="k">else</span> fim = meio - 1;
+    }
+    <span class="k">return</span> -1;
+}</pre>
+
+    <div class="card amber">
+      <b>Pegadinha clássica de prova:</b> rodar busca binária num array <b>não ordenado</b> não dá erro de compilação nem de execução — apenas retorna um resultado <b>incorreto</b> sem avisar. É um dos erros lógicos mais cobrados.
+    </div>
+
+    <h3 class="sub">Complexidade dos algoritmos de ordenação</h3>
+    <table class="cmp">
+      <tr><th>Algoritmo</th><th>Melhor caso</th><th>Médio</th><th>Pior caso</th><th>Espaço</th><th>Estável?</th></tr>
+      <tr><td>Bubble Sort</td><td class="num">O(n)</td><td class="num">O(n²)</td><td class="num">O(n²)</td><td class="num">O(1)</td><td class="num">Sim</td></tr>
+      <tr><td>Selection Sort</td><td class="num">O(n²)</td><td class="num">O(n²)</td><td class="num">O(n²)</td><td class="num">O(1)</td><td class="num">Não</td></tr>
+      <tr><td>Insertion Sort</td><td class="num">O(n)</td><td class="num">O(n²)</td><td class="num">O(n²)</td><td class="num">O(1)</td><td class="num">Sim</td></tr>
+      <tr><td>Quick Sort</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td><td class="num">O(n²)</td><td class="num">O(log n)</td><td class="num">Não</td></tr>
+      <tr><td>Merge Sort</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td><td class="num">O(n)</td><td class="num">Sim</td></tr>
+    </table>
+    <p class="muted">"Estável" significa que elementos iguais mantêm sua ordem relativa original após a ordenação — relevante quando você ordena objetos por um campo, mas quer preservar a ordem original em caso de empate.</p>
+
+    <h3 class="sub">Métodos prontos do Java</h3>
+    <pre><span class="c">// Arrays.sort usa Dual-Pivot QuickSort para primitivos
+// e um TimSort (variante de Merge Sort) para objetos</span>
+<span class="t">int</span>[] v = {5, 3, 8, 1};
+Arrays.sort(v);                          <span class="c">// ordena tudo</span>
+Arrays.sort(v, 1, 3);                    <span class="c">// ordena só o intervalo [1,3)</span>
+
+<span class="c">// Busca binária pronta — array DEVE estar ordenado antes</span>
+<span class="t">int</span> pos = Arrays.binarySearch(v, 8);
+
+<span class="c">// Ordenação com Comparator (para objetos / ordem customizada)</span>
+List&lt;String&gt; nomes = Arrays.asList(<span class="s">"Bia"</span>, <span class="s">"Ana"</span>, <span class="s">"Caio"</span>);
+Collections.sort(nomes);                              <span class="c">// ordem natural</span>
+nomes.sort(Comparator.reverseOrder());                <span class="c">// inversa</span>
+nomes.sort(Comparator.comparing(String::length));      <span class="c">// por tamanho</span></pre>
+
+    <div class="card pine">
+      <b>Por que isso importa na prática:</b> Java usa internamente Dual-Pivot QuickSort para tipos primitivos (mais rápido, não precisa ser estável) e um algoritmo do tipo Merge Sort (TimSort) para objetos (precisa ser estável, porque objetos geralmente têm múltiplos campos e identidade própria).
+    </div>
+  `,
+  quiz: [
+    {
+      q: "O que acontece se você usar Arrays.binarySearch() em um array que não foi ordenado antes?",
+      options: [
+        "Lança IllegalStateException",
+        "O comportamento não é especificado — pode retornar um índice incorreto sem avisar",
+        "O método ordena automaticamente antes de buscar",
+        "Sempre retorna -1"
+      ],
+      correct: 1,
+      explain: "A documentação do Java é explícita: se o array não estiver ordenado, o resultado é indefinido. Não há verificação nem exceção — o erro é silencioso."
+    },
+    {
+      q: "Qual desses algoritmos NÃO é estável (não preserva a ordem relativa de elementos iguais)?",
+      options: ["Bubble Sort", "Insertion Sort", "Merge Sort", "Selection Sort"],
+      correct: 3,
+      explain: "Selection Sort troca elementos diretamente para suas posições finais, o que pode quebrar a ordem relativa de elementos iguais. Bubble, Insertion e Merge Sort, em suas implementações clássicas, são estáveis."
+    },
+    {
+      q: "Por que Arrays.sort(objetos) usa um algoritmo diferente de Arrays.sort(primitivos) internamente no Java?",
+      options: [
+        "É um bug histórico que nunca foi corrigido",
+        "Objetos exigem um algoritmo estável (por terem identidade e múltiplos campos); primitivos não precisam dessa garantia, então usa-se um algoritmo mais rápido em média",
+        "Não existe diferença real, é só otimização de marketing",
+        "Arrays de objetos são sempre menores, então o algoritmo importa menos"
+      ],
+      correct: 1,
+      explain: "Para objetos, perder a ordem relativa em caso de 'igualdade' (segundo compareTo/Comparator) pode ser observável e indesejado. Para primitivos não existe esse problema (dois '5' são indistinguíveis), liberando o uso de um algoritmo não-estável mas mais eficiente."
+    }
+  ]
+},
+
+// ============================================================
+// 3. CONVERSÃO DE OBJETOS
+// ============================================================
+{
+  id: "conversion",
+  label: "Conversões",
+  html: `
+    <p class="eyebrow">Tópico 03</p>
+    <h2 class="topic-title">Conversão de objetos</h2>
+
+    <h3 class="sub">Casting de primitivos</h3>
+    <pre><span class="c">// Widening (implícito, sem perda) — int cabe em double</span>
+<span class="t">int</span> i = 10;
+<span class="t">double</span> d = i;
+
+<span class="c">// Narrowing (explícito, com possível perda de dados)</span>
+<span class="t">double</span> pi = 3.99;
+<span class="t">int</span> truncado = (<span class="t">int</span>) pi;     <span class="c">// 3 — trunca, não arredonda</span>
+
+<span class="t">int</span> grande = 300;
+<span class="t">byte</span> b = (<span class="t">byte</span>) grande;       <span class="c">// overflow: vira 44, não 300</span></pre>
+
+    <h3 class="sub">Autoboxing e unboxing</h3>
+    <pre><span class="c">// Autoboxing: primitivo -> Wrapper, automático desde Java 5</span>
+Integer obj = 10;            <span class="c">// equivalente a Integer.valueOf(10)</span>
+<span class="t">int</span> primitivo = obj;       <span class="c">// unboxing automático</span>
+
+<span class="c">// CUIDADO: Integer cacheia valores de -128 a 127</span>
+Integer a = 100, b2 = 100;
+System.out.println(a == b2);        <span class="c">// true (mesmo objeto, cache)</span>
+
+Integer x = 200, y = 200;
+System.out.println(x == y);         <span class="c">// false (objetos diferentes!)</span>
+System.out.println(x.equals(y));    <span class="c">// true (compara valor)</span></pre>
+
+    <div class="card amber">
+      <b>Pegadinha clássica de prova:</b> <code class="inline">==</code> com Wrapper Classes (Integer, Long, etc.) compara <b>referência</b>, não valor — exceto para valores entre -128 e 127, que ficam no cache interno da JVM e por coincidência dão <code class="inline">true</code>. Sempre use <code class="inline">.equals()</code> para comparar valores de objetos Wrapper.
+    </div>
+
+    <h3 class="sub">Conversão entre tipos e String</h3>
+    <pre><span class="c">// Número -> String</span>
+String s1 = String.valueOf(42);
+String s2 = <span class="s">""</span> + 42;            <span class="c">// funciona, mas menos explícito</span>
+String s3 = Integer.toString(42);
+
+<span class="c">// String -> Número (lança NumberFormatException se inválido)</span>
+<span class="t">int</span> n = Integer.parseInt(<span class="s">"42"</span>);
+<span class="t">double</span> dd = Double.parseDouble(<span class="s">"3.14"</span>);
+
+<span class="c">// Conversão entre hierarquia de objetos (upcasting / downcasting)</span>
+Animal a2 = <span class="k">new</span> Cachorro();      <span class="c">// upcasting — sempre seguro, implícito</span>
+Cachorro c = (Cachorro) a2;     <span class="c">// downcasting — precisa de cast explícito</span>
+
+<span class="c">// downcasting incorreto lança ClassCastException em runtime</span>
+Animal a3 = <span class="k">new</span> Gato();
+Cachorro errado = (Cachorro) a3;  <span class="c">// compila, mas estoura em runtime</span></pre>
+
+    <h3 class="sub">instanceof — verificando antes de converter</h3>
+    <pre><span class="c">// Forma clássica</span>
+<span class="k">if</span> (a3 <span class="k">instanceof</span> Cachorro) {
+    Cachorro c2 = (Cachorro) a3;
+}
+
+<span class="c">// Pattern matching (Java 16+) — faz o cast automaticamente</span>
+<span class="k">if</span> (a3 <span class="k">instanceof</span> Cachorro c3) {
+    c3.latir();   <span class="c">// c3 já está disponível, sem cast manual</span>
+}</pre>
+  `,
+  quiz: [
+    {
+      q: "Qual o resultado de (int)(3.99)?",
+      options: ["4 (arredonda)", "3 (trunca)", "Erro de compilação", "3.99"],
+      correct: 1,
+      explain: "Cast de double para int sempre trunca (descarta a parte decimal), nunca arredonda. Para arredondar de fato, usa-se Math.round()."
+    },
+    {
+      q: "Considerando Integer x = 200, y = 200; o que x == y retorna, e por quê?",
+      options: [
+        "true, porque Integer sempre cacheia valores",
+        "false, porque 200 está fora do cache de Integer (-128 a 127), então x e y são objetos distintos",
+        "Erro de compilação, == não funciona com Wrapper Classes",
+        "true, porque autoboxing sempre reaproveita o mesmo objeto"
+      ],
+      correct: 1,
+      explain: "O Integer Cache da JVM só cobre -128 a 127. Fora desse intervalo, cada autoboxing cria um novo objeto Integer, então == compara referências diferentes e retorna false, mesmo com valores iguais."
+    },
+    {
+      q: "O que acontece ao tentar fazer Cachorro c = (Cachorro) algumAnimal, quando algumAnimal na verdade é um Gato em tempo de execução?",
+      options: [
+        "Erro de compilação imediato",
+        "ClassCastException lançada em tempo de execução",
+        "O cast funciona silenciosamente, criando um Cachorro vazio",
+        "NullPointerException"
+      ],
+      correct: 1,
+      explain: "O compilador permite o cast porque Gato e Cachorro são ambos subtipos de Animal (sintaticamente válido). Mas a JVM verifica o tipo real do objeto em runtime, e como não é compatível, lança ClassCastException."
+    }
+  ]
+},
+
+// ============================================================
+// 4. EXCEÇÕES
+// ============================================================
+{
+  id: "exceptions",
+  label: "Exceções",
+  html: `
+    <p class="eyebrow">Tópico 04</p>
+    <h2 class="topic-title">Exceções</h2>
+
+    <h3 class="sub">Hierarquia básica</h3>
+    <ul class="points">
+      <li><code class="inline">Throwable</code> — topo da hierarquia, raramente usado direto</li>
+      <li><code class="inline">Error</code> — problemas graves da JVM (ex: <code class="inline">OutOfMemoryError</code>) — não se trata, normalmente</li>
+      <li><code class="inline">Exception</code> — problemas que a aplicação pode (e deve) tratar</li>
+      <li>↳ <code class="inline">RuntimeException</code> — <b>unchecked</b>, não obriga tratamento (ex: <code class="inline">NullPointerException</code>, <code class="inline">ArrayIndexOutOfBoundsException</code>)</li>
+      <li>↳ tudo que não é RuntimeException é <b>checked</b> — o compilador exige try/catch ou declaração com <code class="inline">throws</code> (ex: <code class="inline">IOException</code>)</li>
+    </ul>
+
+    <h3 class="sub">try / catch / finally</h3>
+    <pre><span class="k">try</span> {
+    <span class="t">int</span>[] v = <span class="k">new</span> <span class="t">int</span>[5];
+    v[10] = 1;                          <span class="c">// ArrayIndexOutOfBoundsException</span>
+} <span class="k">catch</span> (ArrayIndexOutOfBoundsException e) {
+    System.out.println(<span class="s">"Índice inválido: "</span> + e.getMessage());
+} <span class="k">catch</span> (Exception e) {
+    System.out.println(<span class="s">"Erro genérico: "</span> + e.getMessage());
+} <span class="k">finally</span> {
+    System.out.println(<span class="s">"Sempre executa, com ou sem exceção"</span>);
+}</pre>
+
+    <div class="card amber">
+      <b>Ordem importa:</b> catch blocks são avaliados de cima para baixo. Um catch de classe mais genérica (<code class="inline">Exception</code>) <b>antes</b> de um mais específico (<code class="inline">ArrayIndexOutOfBoundsException</code>) causa <b>erro de compilação</b> — código inalcançável.
+    </div>
+
+    <h3 class="sub">try-with-resources (fecha recursos automaticamente)</h3>
+    <pre><span class="c">// O recurso precisa implementar AutoCloseable
+// close() é chamado automaticamente, mesmo se houver exceção</span>
+<span class="k">try</span> (BufferedReader br = <span class="k">new</span> BufferedReader(<span class="k">new</span> FileReader(<span class="s">"dados.txt"</span>))) {
+    String linha = br.readLine();
+} <span class="k">catch</span> (IOException e) {
+    e.printStackTrace();
+}
+<span class="c">// Não precisa de finally para fechar o br — é automático</span></pre>
+
+    <h3 class="sub">Exceção customizada</h3>
+    <pre><span class="k">class</span> SaldoInsuficienteException <span class="k">extends</span> Exception {
+    <span class="k">public</span> SaldoInsuficienteException(String msg) {
+        <span class="k">super</span>(msg);
+    }
+}
+
+<span class="k">static</span> <span class="k">void</span> sacar(<span class="t">double</span> saldo, <span class="t">double</span> valor) <span class="k">throws</span> SaldoInsuficienteException {
+    <span class="k">if</span> (valor &gt; saldo) {
+        <span class="k">throw</span> <span class="k">new</span> SaldoInsuficienteException(<span class="s">"Saldo insuficiente"</span>);
+    }
+}</pre>
+
+    <table class="cmp">
+      <tr><th>Checked</th><th>Unchecked</th></tr>
+      <tr><td>Extende Exception (não RuntimeException)</td><td>Extende RuntimeException</td></tr>
+      <tr><td>Compilador EXIGE try/catch ou throws</td><td>Compilador não exige nada</td></tr>
+      <tr><td>Ex: IOException, SQLException</td><td>Ex: NullPointerException, ArithmeticException</td></tr>
+      <tr><td>Representa erros "esperáveis" externos</td><td>Representa erros de lógica/programação</td></tr>
+    </table>
+  `,
+  quiz: [
+    {
+      q: "O que acontece se você escrever catch (Exception e) ANTES de catch (ArrayIndexOutOfBoundsException e) no mesmo try?",
+      options: [
+        "Funciona normalmente, o catch mais específico nunca é chamado mas não dá erro",
+        "Erro de compilação: o segundo catch é código inalcançável",
+        "O catch mais específico tem prioridade automaticamente",
+        "Lança uma exceção em tempo de execução"
+      ],
+      correct: 1,
+      explain: "Java exige que catches mais específicos venham antes dos mais genéricos. Como ArrayIndexOutOfBoundsException é subclasse de Exception, colocá-lo depois torna esse bloco inatingível — e isso é erro de COMPILAÇÃO, não apenas um aviso."
+    },
+    {
+      q: "Em try-with-resources, quando exatamente o método close() do recurso é chamado?",
+      options: [
+        "Só se não houver nenhuma exceção",
+        "Automaticamente ao final do bloco try, com ou sem exceção",
+        "Apenas se houver um finally explícito",
+        "Nunca é chamado automaticamente, sempre precisa de finally"
+      ],
+      correct: 1,
+      explain: "Essa é exatamente a vantagem do try-with-resources: o close() é garantido pela JVM ao final do bloco, independente de exceção, eliminando a necessidade de um finally manual para liberar recursos."
+    },
+    {
+      q: "Uma exceção customizada que estende RuntimeException é checked ou unchecked?",
+      options: [
+        "Checked, porque toda exceção customizada é checked por padrão",
+        "Unchecked, pois herda esse comportamento de RuntimeException",
+        "Depende se ela declara throws no construtor",
+        "Checked, se tiver um construtor com String"
+      ],
+      correct: 1,
+      explain: "O comportamento checked/unchecked é definido pela hierarquia de herança, não por quem criou a classe. Estender RuntimeException (direta ou indiretamente) sempre resulta em uma exceção unchecked, dispensando try/catch obrigatório."
+    }
+  ]
+},
+
+// ============================================================
+// 5. ARQUIVOS
+// ============================================================
+{
+  id: "files",
+  label: "Arquivos",
+  html: `
+    <p class="eyebrow">Tópico 05</p>
+    <h2 class="topic-title">Arquivos (I/O)</h2>
+
+    <h3 class="sub">Lendo um arquivo de texto</h3>
+    <pre><span class="c">// Forma clássica (Java 7+), com try-with-resources</span>
+<span class="k">try</span> (BufferedReader br = <span class="k">new</span> BufferedReader(<span class="k">new</span> FileReader(<span class="s">"dados.txt"</span>))) {
+    String linha;
+    <span class="k">while</span> ((linha = br.readLine()) != <span class="k">null</span>) {
+        System.out.println(linha);
+    }
+} <span class="k">catch</span> (IOException e) {
+    e.printStackTrace();
+}
+
+<span class="c">// Forma moderna (Java 8+), com Streams — lê tudo em uma linha</span>
+<span class="k">try</span> {
+    List&lt;String&gt; linhas = Files.readAllLines(Paths.get(<span class="s">"dados.txt"</span>));
+    String conteudo = Files.readString(Paths.get(<span class="s">"dados.txt"</span>)); <span class="c">// Java 11+</span>
+} <span class="k">catch</span> (IOException e) {
+    e.printStackTrace();
+}</pre>
+
+    <h3 class="sub">Escrevendo em um arquivo</h3>
+    <pre><span class="k">try</span> (BufferedWriter bw = <span class="k">new</span> BufferedWriter(<span class="k">new</span> FileWriter(<span class="s">"saida.txt"</span>))) {
+    bw.write(<span class="s">"Primeira linha"</span>);
+    bw.newLine();
+    bw.write(<span class="s">"Segunda linha"</span>);
+} <span class="k">catch</span> (IOException e) {
+    e.printStackTrace();
+}
+
+<span class="c">// Modo append (acrescenta sem sobrescrever)</span>
+<span class="k">new</span> FileWriter(<span class="s">"saida.txt"</span>, <span class="k">true</span>);</pre>
+
+    <h3 class="sub">Serialização de objetos</h3>
+    <pre><span class="c">// A classe precisa implementar Serializable</span>
+<span class="k">class</span> Aluno <span class="k">implements</span> Serializable {
+    String nome;
+    <span class="t">int</span> nota;
+}
+
+<span class="c">// Gravar objeto no arquivo</span>
+<span class="k">try</span> (ObjectOutputStream oos =
+        <span class="k">new</span> ObjectOutputStream(<span class="k">new</span> FileOutputStream(<span class="s">"aluno.dat"</span>))) {
+    oos.writeObject(<span class="k">new</span> Aluno());
+}
+
+<span class="c">// Ler objeto do arquivo</span>
+<span class="k">try</span> (ObjectInputStream ois =
+        <span class="k">new</span> ObjectInputStream(<span class="k">new</span> FileInputStream(<span class="s">"aluno.dat"</span>))) {
+    Aluno a = (Aluno) ois.readObject();
+}</pre>
+
+    <table class="cmp">
+      <tr><th>Classe</th><th>Uso</th></tr>
+      <tr><td>FileReader / FileWriter</td><td>texto, caractere por caractere</td></tr>
+      <tr><td>BufferedReader / BufferedWriter</td><td>texto, com buffer — mais eficiente, permite readLine()</td></tr>
+      <tr><td>FileInputStream / FileOutputStream</td><td>bytes brutos — para qualquer tipo de arquivo, inclusive binário</td></tr>
+      <tr><td>ObjectInputStream / ObjectOutputStream</td><td>serialização de objetos completos</td></tr>
+      <tr><td>java.nio.file.Files</td><td>API moderna, métodos utilitários estáticos (Java 7+)</td></tr>
+    </table>
+
+    <div class="card pine">
+      <b>Por que try-with-resources importa tanto em I/O:</b> arquivos abertos e não fechados (file handle leak) são um dos bugs mais comuns em código legado. Antes do Java 7, era preciso um <code class="inline">finally { stream.close(); }</code> manual e fácil de esquecer.
+    </div>
+  `,
+  quiz: [
+    {
+      q: "Qual a diferença prática entre FileReader e BufferedReader?",
+      options: [
+        "Não há diferença, são sinônimos",
+        "BufferedReader lê em blocos (buffer) e oferece readLine(); FileReader lê caractere a caractere e não tem readLine()",
+        "FileReader é mais rápido para arquivos grandes",
+        "BufferedReader só funciona com arquivos binários"
+      ],
+      correct: 1,
+      explain: "BufferedReader 'envolve' um Reader (como FileReader) e adiciona buffer interno, reduzindo o número de acessos físicos ao disco, além de expor o método readLine(), que FileReader não tem isoladamente."
+    },
+    {
+      q: "Para gravar dados sem apagar o conteúdo já existente no arquivo, qual construtor usar?",
+      options: [
+        "new FileWriter(\"arquivo.txt\")",
+        "new FileWriter(\"arquivo.txt\", true)",
+        "new FileWriter(\"arquivo.txt\", false)",
+        "Não é possível, sempre sobrescreve"
+      ],
+      correct: 1,
+      explain: "O segundo parâmetro booleano do construtor de FileWriter indica o modo append. Quando true, o conteúdo é acrescentado ao final; quando omitido ou false, o arquivo é sobrescrito do zero."
+    },
+    {
+      q: "O que é necessário para que uma classe Java possa ser gravada com ObjectOutputStream.writeObject()?",
+      options: [
+        "Ela precisa ter um construtor vazio obrigatoriamente",
+        "Ela precisa implementar a interface Serializable",
+        "Ela precisa estender a classe File",
+        "Não há requisito, qualquer objeto pode ser serializado"
+      ],
+      correct: 1,
+      explain: "Serializable é uma interface marcadora (sem métodos) que sinaliza à JVM que o objeto pode ser convertido em uma sequência de bytes. Sem ela, writeObject() lança NotSerializableException."
+    }
+  ]
+},
+
+// ============================================================
+// 6. TIPOS GENÉRICOS
+// ============================================================
+{
+  id: "generics",
+  label: "Genéricos",
+  html: `
+    <p class="eyebrow">Tópico 06</p>
+    <h2 class="topic-title">Tipos genéricos</h2>
+
+    <p>Generics permitem que classes, interfaces e métodos operem sobre tipos especificados como parâmetro, com verificação em tempo de compilação — eliminando casts manuais e o risco de <code class="inline">ClassCastException</code> em runtime.</p>
+
+    <h3 class="sub">Classe genérica</h3>
+    <pre><span class="k">class</span> Caixa&lt;T&gt; {
+    <span class="k">private</span> T conteudo;
+
+    <span class="k">public</span> <span class="k">void</span> guardar(T item) { conteudo = item; }
+    <span class="k">public</span> T abrir() { <span class="k">return</span> conteudo; }
+}
+
+<span class="c">// Uso — sem necessidade de cast</span>
+Caixa&lt;String&gt; caixaTexto = <span class="k">new</span> Caixa&lt;&gt;();
+caixaTexto.guardar(<span class="s">"Documento"</span>);
+String s = caixaTexto.abrir();   <span class="c">// não precisa de (String) cast</span></pre>
+
+    <h3 class="sub">Método genérico</h3>
+    <pre><span class="k">static</span> &lt;T&gt; T primeiroElemento(List&lt;T&gt; lista) {
+    <span class="k">return</span> lista.get(0);
+}
+
+<span class="c">// O tipo é inferido a partir do argumento</span>
+String primeiro = primeiroElemento(Arrays.asList(<span class="s">"a"</span>, <span class="s">"b"</span>, <span class="s">"c"</span>));</pre>
+
+    <h3 class="sub">Bounded types — limitando o tipo aceito</h3>
+    <pre><span class="c">// T deve ser Number ou subclasse (Integer, Double, etc.)</span>
+<span class="k">static</span> &lt;T <span class="k">extends</span> Number&gt; <span class="t">double</span> somar(List&lt;T&gt; lista) {
+    <span class="t">double</span> soma = 0;
+    <span class="k">for</span> (T item : lista) {
+        soma += item.doubleValue();   <span class="c">// só existe pois T extends Number</span>
+    }
+    <span class="k">return</span> soma;
+}</pre>
+
+    <h3 class="sub">Wildcards — ? extends e ? super</h3>
+    <pre><span class="c">// ? extends Number: aceita List de QUALQUER subtipo de Number (somente LEITURA segura)</span>
+<span class="k">static</span> <span class="t">double</span> somarWildcard(List&lt;? <span class="k">extends</span> Number&gt; lista) {
+    <span class="t">double</span> soma = 0;
+    <span class="k">for</span> (Number n : lista) soma += n.doubleValue();
+    <span class="k">return</span> soma;
+}
+
+<span class="c">// ? super Integer: aceita List de Integer ou qualquer SUPERTIPO (somente ESCRITA segura)</span>
+<span class="k">static</span> <span class="k">void</span> adicionarInteiros(List&lt;? <span class="k">super</span> Integer&gt; lista) {
+    lista.add(10);
+    lista.add(20);
+}</pre>
+
+    <div class="card pine">
+      <b>Regra mnemônica (PECS — Producer Extends, Consumer Super):</b> se a lista <i>produz</i> valores que você vai ler, use <code class="inline">? extends</code>. Se a lista <i>consome</i> valores que você vai inserir, use <code class="inline">? super</code>.
+    </div>
+
+    <h3 class="sub">Type erasure — o que acontece em runtime</h3>
+    <pre><span class="c">// Em tempo de COMPILAÇÃO, Caixa&lt;String&gt; e Caixa&lt;Integer&gt; são tipos diferentes
+// Em tempo de EXECUÇÃO, a informação de tipo genérico é APAGADA (erasure)</span>
+Caixa&lt;String&gt; c1 = <span class="k">new</span> Caixa&lt;&gt;();
+Caixa&lt;Integer&gt; c2 = <span class="k">new</span> Caixa&lt;&gt;();
+System.out.println(c1.getClass() == c2.getClass());  <span class="c">// true! Ambos são apenas "Caixa" em runtime</span></pre>
+
+    <div class="card amber">
+      <b>Pegadinha clássica de prova:</b> por causa do <i>type erasure</i>, não é possível fazer <code class="inline">new T()</code>, nem <code class="inline">T[] array = new T[10]</code>, nem usar <code class="inline">instanceof</code> com tipo genérico parametrizado — a JVM simplesmente não sabe qual T é em tempo de execução.
+    </div>
+  `,
+  quiz: [
+    {
+      q: "Por que List<String> primeiro = primeiroElemento(lista) não exige cast manual, diferente de uma List antiga (pré-Java 5)?",
+      options: [
+        "Porque List é sempre String por padrão",
+        "Porque o compilador, sabendo o tipo genérico declarado, insere o cast automaticamente e o verifica em tempo de compilação",
+        "Porque generics eliminam completamente a necessidade de tipos em Java",
+        "Não há diferença real de comportamento"
+      ],
+      correct: 1,
+      explain: "Generics são, de certa forma, 'açúcar sintático' verificado em tempo de compilação: o compilador insere os casts necessários automaticamente e garante a segurança de tipo antes mesmo de gerar o bytecode."
+    },
+    {
+      q: "Qual wildcard você usa para um método que vai apenas LER elementos de uma List<? ? Number>, aceitando List<Integer>, List<Double>, etc.?",
+      options: ["? super Number", "? extends Number", "? extends Object", "Não é possível, precisa ser List<Number> exato"],
+      correct: 1,
+      explain: "Pela regra PECS, 'Producer Extends': quando o método apenas produz/lê valores da lista (não insere), use ? extends Number, que aceita Number e qualquer subtipo dele para leitura segura."
+    },
+    {
+      q: "Por que NÃO é possível escrever 'T[] array = new T[10];' dentro de uma classe genérica Caixa<T>?",
+      options: [
+        "É possível sim, isso é um exemplo perfeitamente válido",
+        "Por causa do type erasure: em tempo de execução a JVM não sabe qual é o tipo real de T para criar o array",
+        "Porque arrays não existem em Java",
+        "Porque T precisa sempre ser uma classe final"
+      ],
+      correct: 1,
+      explain: "Devido ao type erasure, toda informação sobre T desaparece em tempo de execução — a JVM trataria 'new T[10]' como 'new Object[10]', o que causaria inconsistências de tipo. Por isso o compilador proíbe essa construção diretamente."
+    }
+  ]
+}
+
+];
+
+</script>
+<script>
+// sorting.js — Gera a sequência de "passos" de cada algoritmo de ordenação.
+// Cada passo é um snapshot: { array, compare:[i,j], swap:[i,j], pivot:idx, sorted:[idx...], note:"texto" }
+// O player (em app.js) consome esse array de passos e anima um por vez.
+
+const SORTERS = {
+
+  bubble: function(arr) {
+    const a = arr.slice();
+    const steps = [];
+    const sortedIdx = [];
+    const n = a.length;
+    steps.push(snap(a, {}, "Início — Bubble Sort compara pares adjacentes e troca se estiverem fora de ordem."));
+    for (let i = 0; i < n - 1; i++) {
+      let trocouNestaPassada = false;
+      for (let j = 0; j < n - 1 - i; j++) {
+        steps.push(snap(a, { compare: [j, j + 1], sorted: sortedIdx.slice() },
+          `Comparando posições ${j} e ${j+1}: ${a[j]} vs ${a[j+1]}`));
+        if (a[j] > a[j + 1]) {
+          [a[j], a[j + 1]] = [a[j + 1], a[j]];
+          trocouNestaPassada = true;
+          steps.push(snap(a, { swap: [j, j + 1], sorted: sortedIdx.slice() },
+            `${a[j+1]} > ${a[j]} → troca realizada`));
+        }
+      }
+      sortedIdx.push(n - 1 - i);
+      if (!trocouNestaPassada) break;
+    }
+    for (let k = 0; k < n; k++) if (!sortedIdx.includes(k)) sortedIdx.push(k);
+    steps.push(snap(a, { sorted: sortedIdx }, "Array ordenado."));
+    return steps;
+  },
+
+  selection: function(arr) {
+    const a = arr.slice();
+    const steps = [];
+    const sortedIdx = [];
+    const n = a.length;
+    steps.push(snap(a, {}, "Início — Selection Sort busca o menor elemento e o coloca na posição correta."));
+    for (let i = 0; i < n - 1; i++) {
+      let minIdx = i;
+      steps.push(snap(a, { compare: [i, minIdx], sorted: sortedIdx.slice() },
+        `Assumindo posição ${i} (valor ${a[i]}) como menor por enquanto`));
+      for (let j = i + 1; j < n; j++) {
+        steps.push(snap(a, { compare: [minIdx, j], sorted: sortedIdx.slice() },
+          `Comparando menor atual (${a[minIdx]}) com posição ${j} (${a[j]})`));
+        if (a[j] < a[minIdx]) {
+          minIdx = j;
+          steps.push(snap(a, { compare: [minIdx, j], sorted: sortedIdx.slice() },
+            `Novo menor encontrado: ${a[minIdx]} na posição ${minIdx}`));
+        }
+      }
+      if (minIdx !== i) {
+        [a[i], a[minIdx]] = [a[minIdx], a[i]];
+        steps.push(snap(a, { swap: [i, minIdx], sorted: sortedIdx.slice() },
+          `Troca: menor elemento movido para a posição ${i}`));
+      }
+      sortedIdx.push(i);
+    }
+    for (let k = 0; k < n; k++) if (!sortedIdx.includes(k)) sortedIdx.push(k);
+    steps.push(snap(a, { sorted: sortedIdx }, "Array ordenado."));
+    return steps;
+  },
+
+  insertion: function(arr) {
+    const a = arr.slice();
+    const steps = [];
+    const n = a.length;
+    steps.push(snap(a, { sorted: [0] }, "Início — Insertion Sort constrói a porção ordenada da esquerda, inserindo cada novo elemento na posição certa."));
+    for (let i = 1; i < n; i++) {
+      let chave = a[i];
+      let j = i - 1;
+      steps.push(snap(a, { compare: [i, i], sorted: range(0, i - 1) },
+        `Pegando elemento da posição ${i} (valor ${chave}) para inserir na parte já ordenada`));
+      while (j >= 0 && a[j] > chave) {
+        // Troca real (swap) em vez de deslocamento bruto — mantém o multiset
+        // de valores sempre consistente em cada snapshot, sem duplicar nada.
+        steps.push(snap(a, { compare: [j, j + 1], sorted: range(0, i - 1) },
+          `${a[j]} > ${chave} → troca de posição com ${chave}`));
+        [a[j], a[j + 1]] = [a[j + 1], a[j]];
+        steps.push(snap(a, { swap: [j, j + 1], sorted: range(0, i - 1) },
+          `${chave} avança uma posição à esquerda`));
+        j--;
+      }
+      steps.push(snap(a, { swap: [j + 1, j + 1], sorted: range(0, i) },
+        `Chave ${chave} inserida na posição ${j + 1}`));
+    }
+    steps.push(snap(a, { sorted: range(0, n - 1) }, "Array ordenado."));
+    return steps;
+  },
+
+  quick: function(arr) {
+    const a = arr.slice();
+    const steps = [];
+    const sortedSet = new Set();
+    steps.push(snap(a, {}, "Início — Quick Sort escolhe um pivô e particiona o array em menores/maiores que ele."));
+
+    function partition(lo, hi) {
+      const pivot = a[hi];
+      steps.push(snap(a, { pivot: hi, sorted: [...sortedSet] },
+        `Pivô escolhido: posição ${hi} (valor ${pivot})`));
+      let i = lo - 1;
+      for (let j = lo; j < hi; j++) {
+        steps.push(snap(a, { compare: [j, hi], pivot: hi, sorted: [...sortedSet] },
+          `Comparando ${a[j]} com pivô ${pivot}`));
+        if (a[j] < pivot) {
+          i++;
+          if (i !== j) {
+            [a[i], a[j]] = [a[j], a[i]];
+            steps.push(snap(a, { swap: [i, j], pivot: hi, sorted: [...sortedSet] },
+              `${a[j]} < pivô → troca para a região "menores"`));
+          }
+        }
+      }
+      [a[i + 1], a[hi]] = [a[hi], a[i + 1]];
+      steps.push(snap(a, { swap: [i + 1, hi], sorted: [...sortedSet] },
+        `Pivô ${pivot} posicionado na posição final ${i + 1}`));
+      sortedSet.add(i + 1);
+      return i + 1;
+    }
+
+    function quickSort(lo, hi) {
+      if (lo < hi) {
+        const p = partition(lo, hi);
+        quickSort(lo, p - 1);
+        quickSort(p + 1, hi);
+      } else if (lo === hi) {
+        sortedSet.add(lo);
+      }
+    }
+
+    quickSort(0, a.length - 1);
+    for (let k = 0; k < a.length; k++) sortedSet.add(k);
+    steps.push(snap(a, { sorted: [...sortedSet] }, "Array ordenado."));
+    return steps;
+  },
+
+  merge: function(arr) {
+    const a = arr.slice();
+    const steps = [];
+    const n = a.length;
+    steps.push(snap(a, {}, "Início — Merge Sort divide o array recursivamente pela metade e depois intercala (merge) as partes já ordenadas."));
+
+    function mergeSortRec(lo, hi) {
+      if (lo >= hi) return;
+      const mid = Math.floor((lo + hi) / 2);
+      steps.push(snap(a, { compare: [lo, hi] },
+        `Dividindo intervalo [${lo}..${hi}] em [${lo}..${mid}] e [${mid+1}..${hi}]`));
+      mergeSortRec(lo, mid);
+      mergeSortRec(mid + 1, hi);
+      merge(lo, mid, hi);
+    }
+
+    // Merge implementado com buffer auxiliar (como no algoritmo real),
+    // mas cada snapshot só é publicado DEPOIS de escrever o buffer de volta
+    // no array principal — assim a visualização nunca mostra um estado
+    // "impossível" (valor duplicado) no array que o usuário está vendo.
+    function merge(lo, mid, hi) {
+      const left = a.slice(lo, mid + 1);
+      const right = a.slice(mid + 1, hi + 1);
+      const merged = [];
+      let i = 0, j = 0;
+      while (i < left.length && j < right.length) {
+        steps.push(snap(a, { compare: [lo + i, mid + 1 + j] },
+          `Intercalando [${lo}..${hi}]: comparando ${left[i]} e ${right[j]}`));
+        if (left[i] <= right[j]) { merged.push(left[i]); i++; }
+        else { merged.push(right[j]); j++; }
+      }
+      while (i < left.length) { merged.push(left[i]); i++; }
+      while (j < right.length) { merged.push(right[j]); j++; }
+
+      // Escreve o resultado intercalado de volta, posição a posição,
+      // gerando um snapshot válido a cada escrita.
+      for (let k = 0; k < merged.length; k++) {
+        a[lo + k] = merged[k];
+        steps.push(snap(a, { swap: [lo + k, lo + k] },
+          `Posição ${lo + k} recebe ${merged[k]} (resultado da intercalação)`));
+      }
+      steps.push(snap(a, { sorted: range(lo, hi) }, `Intervalo [${lo}..${hi}] intercalado e ordenado`));
+    }
+
+    mergeSortRec(0, n - 1);
+    steps.push(snap(a, { sorted: range(0, n - 1) }, "Array ordenado."));
+    return steps;
+  }
+
+};
+
+function snap(array, meta, note) {
+  return {
+    array: array.slice(),
+    compare: meta.compare || null,
+    swap: meta.swap || null,
+    pivot: meta.pivot !== undefined ? meta.pivot : null,
+    sorted: meta.sorted || [],
+    note: note || ""
+  };
+}
+
+function range(lo, hi) {
+  const r = [];
+  for (let i = lo; i <= hi; i++) r.push(i);
+  return r;
+}
+
+const ALGO_INFO = {
+  bubble:    { name: "Bubble Sort",    complexity: "O(n²) — melhor caso O(n)", desc: "Compara pares adjacentes e troca se estiverem fora de ordem. A cada passada, o maior elemento 'sobe' até sua posição final." },
+  selection: { name: "Selection Sort", complexity: "O(n²)", desc: "Busca o menor elemento da porção não ordenada e o troca para a posição correta, uma posição por vez." },
+  insertion: { name: "Insertion Sort", complexity: "O(n²) — melhor caso O(n)", desc: "Constrói a porção ordenada da esquerda, inserindo cada novo elemento na posição correta dentro dela." },
+  quick:     { name: "Quick Sort",     complexity: "O(n log n) — pior caso O(n²)", desc: "Escolhe um pivô e particiona o array em 'menores' e 'maiores' que ele, recursivamente." },
+  merge:     { name: "Merge Sort",     complexity: "O(n log n) garantido", desc: "Divide o array recursivamente pela metade até sub-arrays triviais, depois intercala (merge) as partes já ordenadas." }
+};
+
+</script>
+<script>
+// searching.js — Gera a sequência de "passos" de cada algoritmo de busca.
+// Cada passo descreve o estado visual de cada índice do array:
+// active (dentro da área de busca atual), mid (posição do meio sendo testada),
+// discarded (fora da área de busca, já eliminado), found (valor encontrado),
+// compare (sendo comparado, na busca linear).
+
+const SEARCHERS = {
+
+  linear: function(arr, target) {
+    const steps = [];
+    const n = arr.length;
+    steps.push(searchSnap(arr, range(0, n - 1), null, [], null,
+      `Início: procurar o valor ${target}. Busca linear percorre o array posição por posição, sem exigir que esteja ordenado.`));
+
+    for (let i = 0; i < n; i++) {
+      steps.push(searchSnap(arr, range(i, n - 1), null, range(0, i - 1), i,
+        `Passo ${i + 1}: comparando a posição ${i} (valor ${arr[i]}) com o alvo ${target}.`));
+      if (arr[i] === target) {
+        steps.push(searchSnap(arr, [], null, exceptOne(0, n - 1, i), i,
+          `Valor ${target} encontrado na posição ${i}. Busca finalizada com sucesso.`, i));
+        return steps;
+      }
+    }
+    steps.push(searchSnap(arr, [], null, range(0, n - 1), null,
+      `Valor ${target} não está presente no array. Todas as ${n} posições foram percorridas sem sucesso.`));
+    return steps;
+  },
+
+  binary: function(arr, target) {
+    const steps = [];
+    const n = arr.length;
+    let lo = 0, hi = n - 1;
+    steps.push(searchSnap(arr, range(0, n - 1), null, [], null,
+      `Início: procurar o valor ${target}. Busca binária exige array ordenado — a cada passo, descarta metade do espaço de busca.`));
+
+    let passo = 0;
+    while (lo <= hi) {
+      passo++;
+      const mid = Math.floor((lo + hi) / 2);
+      const discarded = [...range(0, lo - 1), ...range(hi + 1, n - 1)];
+      steps.push(searchSnap(arr, range(lo, hi), mid, discarded, null,
+        `Passo ${passo}: meio = (${lo} + ${hi}) / 2 = ${mid}. Posição do meio contém ${arr[mid]}.`));
+
+      if (arr[mid] === target) {
+        steps.push(searchSnap(arr, [], null, exceptOne(0, n - 1, mid), null,
+          `Comparação: ${target} é igual a ${arr[mid]}. Valor encontrado na posição ${mid}!`, mid));
+        return steps;
+      } else if (target > arr[mid]) {
+        steps.push(searchSnap(arr, range(lo, hi), mid, discarded, null,
+          `Comparação: o valor procurado é maior. ${target} é maior que ${arr[mid]}. Então a busca continua apenas na metade da direita. A parte da esquerda será descartada.`));
+        lo = mid + 1;
+      } else {
+        steps.push(searchSnap(arr, range(lo, hi), mid, discarded, null,
+          `Comparação: o valor procurado é menor. ${target} é menor que ${arr[mid]}. Então a busca continua apenas na metade da esquerda. A parte da direita será descartada.`));
+        hi = mid - 1;
+      }
+    }
+    steps.push(searchSnap(arr, [], null, range(0, n - 1), null,
+      `O intervalo de busca ficou vazio (início > fim). Valor ${target} não está presente no array.`));
+    return steps;
+  }
+
+};
+
+function searchSnap(array, active, mid, discarded, compareIdx, note, foundIdx) {
+  return {
+    array: array.slice(),
+    active: active || [],
+    mid: mid !== undefined && mid !== null ? mid : null,
+    discarded: discarded || [],
+    compareIdx: compareIdx !== undefined && compareIdx !== null ? compareIdx : null,
+    foundIdx: foundIdx !== undefined && foundIdx !== null ? foundIdx : null,
+    note: note || ""
+  };
+}
+
+function range(lo, hi) {
+  const r = [];
+  for (let i = lo; i <= hi; i++) r.push(i);
+  return r;
+}
+
+function exceptOne(lo, hi, except) {
+  const r = [];
+  for (let i = lo; i <= hi; i++) if (i !== except) r.push(i);
+  return r;
+}
+
+const SEARCH_INFO = {
+  linear: {
+    name: "Busca linear",
+    complexity: "O(n)",
+    desc: "Percorre o array posição por posição até encontrar o valor ou esgotar o array. Não exige array ordenado, mas é mais lenta para arrays grandes."
+  },
+  binary: {
+    name: "Busca binária",
+    complexity: "O(log n)",
+    desc: "Compara o valor procurado com o elemento do meio e descarta a metade que não pode conter o valor. Exige que o array esteja ordenado — em array desordenado o resultado é indefinido."
+  }
+};
+
+</script>
+<script>
+// app.js — Orquestra navegação por abas, renderização de tópicos,
+// motor de quiz e o player do visualizador de ordenação.
+
+(function () {
+  "use strict";
+
+  const tabNav = document.getElementById("tabNav");
+  const main = document.getElementById("main");
+
+  // Ícones compartilhados por todos os botões de copiar do app
+  const COPY_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  const CHECK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+  // Copia texto para a área de transferência, com fallback para ambientes
+  // sem permissão de clipboard, e dá feedback visual no próprio botão.
+  async function copyTextWithFeedback(text, btn, labelIdle, labelDone) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e2) { /* silencioso */ }
+      document.body.removeChild(ta);
+    }
+    btn.classList.add("copied");
+    btn.innerHTML = `${CHECK_ICON}<span>${labelDone}</span>`;
+    setTimeout(() => {
+      btn.classList.remove("copied");
+      btn.innerHTML = `${COPY_ICON}<span>${labelIdle}</span>`;
+    }, 1800);
+  }
+
+  // Liga um botão de copiar a um container de histórico — extrai o texto de
+  // cada .hist-line e copia todas as linhas juntas, numeradas, como log de texto.
+  function wireHistoryCopyButton(btnId, historyContainerId) {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const lines = [...document.querySelectorAll(`#${historyContainerId} .hist-line`)]
+        .map(el => el.textContent.trim());
+      if (lines.length === 0) return;
+      copyTextWithFeedback(lines.join("\n"), btn, "Copiar", "Copiado");
+    });
+  }
+
+  // Tópicos extra (fora de content.js): visualizadores interativos
+  const ALL_TABS = [
+    { id: "visualizer", label: "Ordenação" },
+    { id: "searcher", label: "Busca" },
+    ...TOPICS.map(t => ({ id: t.id, label: t.label }))
+  ];
+
+  // ---------------- Navegação ----------------
+  function buildNav() {
+    ALL_TABS.forEach((t, idx) => {
+      const btn = document.createElement("button");
+      btn.textContent = t.label;
+      btn.dataset.id = t.id;
+      if (idx === 0) btn.classList.add("active");
+      btn.addEventListener("click", () => switchTab(t.id));
+      tabNav.appendChild(btn);
+    });
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll("nav.tabs button").forEach(b => {
+      b.classList.toggle("active", b.dataset.id === id);
+    });
+    document.querySelectorAll("section.topic").forEach(s => {
+      s.classList.toggle("active", s.id === "topic-" + id);
+    });
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  // ---------------- Renderização dos tópicos teóricos ----------------
+  function renderTopics() {
+    TOPICS.forEach(topic => {
+      const section = document.createElement("section");
+      section.className = "topic";
+      section.id = "topic-" + topic.id;
+      section.innerHTML = topic.html + renderQuizShell(topic.id);
+      main.appendChild(section);
+      initQuiz(topic.id, topic.quiz);
+    });
+  }
+
+  // ---------------- Motor de quiz ----------------
+  function renderQuizShell(topicId) {
+    return `
+      <div class="quiz-box" id="quiz-${topicId}">
+        <p class="eyebrow" style="margin-bottom:10px;">Quiz rápido</p>
+        <div id="quiz-body-${topicId}"></div>
+      </div>
+    `;
+  }
+
+  function initQuiz(topicId, questions) {
+    let current = 0;
+    let score = 0;
+    let answered = false;
+    const body = document.getElementById(`quiz-body-${topicId}`);
+
+    function render() {
+      const q = questions[current];
+      answered = false;
+      body.innerHTML = `
+        <div class="quiz-progress" style="margin-bottom:8px;">Questão ${current + 1} de ${questions.length} · acertos: ${score}</div>
+        <div class="quiz-q">${q.q}</div>
+        <div id="opts-${topicId}"></div>
+        <div class="quiz-feedback" id="fb-${topicId}"></div>
+        <div class="quiz-nav">
+          <span></span>
+          <button class="btn" id="next-${topicId}" disabled>${current === questions.length - 1 ? "Finalizar" : "Próxima"}</button>
+        </div>
+      `;
+      const optsWrap = document.getElementById(`opts-${topicId}`);
+      q.options.forEach((opt, i) => {
+        const b = document.createElement("button");
+        b.className = "quiz-opt";
+        b.textContent = opt;
+        b.addEventListener("click", () => selectOpt(i));
+        optsWrap.appendChild(b);
+      });
+      document.getElementById(`next-${topicId}`).addEventListener("click", next);
+    }
+
+    function selectOpt(i) {
+      if (answered) return;
+      answered = true;
+      const q = questions[current];
+      const opts = document.querySelectorAll(`#opts-${topicId} .quiz-opt`);
+      opts.forEach((b, idx) => {
+        b.style.cursor = "default";
+        if (idx === q.correct) b.classList.add("correct");
+        else if (idx === i) b.classList.add("wrong");
+      });
+      if (i === q.correct) score++;
+      const fb = document.getElementById(`fb-${topicId}`);
+      fb.style.display = "block";
+      fb.innerHTML = (i === q.correct ? "<b>Correto.</b> " : "<b>Não foi essa.</b> ") + q.explain;
+      document.getElementById(`next-${topicId}`).disabled = false;
+    }
+
+    function next() {
+      current++;
+      if (current >= questions.length) {
+        body.innerHTML = `
+          <div class="quiz-q">Quiz concluído — ${score} de ${questions.length} corretas</div>
+          <div class="quiz-nav">
+            <span></span>
+            <button class="btn ghost" id="restart-${topicId}">Refazer quiz</button>
+          </div>
+        `;
+        document.getElementById(`restart-${topicId}`).addEventListener("click", () => {
+          current = 0; score = 0; render();
+        });
+        return;
+      }
+      render();
+    }
+
+    render();
+  }
+
+  // ---------------- Visualizador de ordenação ----------------
+  function renderVisualizer() {
+    const section = document.createElement("section");
+    section.className = "topic active";
+    section.id = "topic-visualizer";
+    section.innerHTML = `
+      <p class="eyebrow">Visualizador interativo</p>
+      <h2 class="topic-title">Veja os algoritmos ordenando</h2>
+      <p>Digite seus próprios números, escolha o algoritmo e acompanhe cada comparação e troca em tempo real.</p>
+
+      <div class="sort-controls">
+        <select class="algo-select" id="algoSelect">
+          <option value="bubble">Bubble Sort</option>
+          <option value="selection">Selection Sort</option>
+          <option value="insertion">Insertion Sort</option>
+          <option value="quick">Quick Sort</option>
+          <option value="merge">Merge Sort</option>
+        </select>
+        <input class="array-input" id="arrayInput" type="text" inputmode="numeric"
+               placeholder="Ex: 5, 2, 8, 1, 9, 3" value="5, 2, 8, 1, 9, 3, 7">
+        <div class="row-btns">
+          <button class="btn" id="loadBtn">Carregar números</button>
+          <button class="btn ghost" id="randomBtn">Aleatório</button>
+        </div>
+      </div>
+
+      <div class="card" id="algoInfo"></div>
+
+      <div class="viz-stage">
+        <div class="bars" id="bars"></div>
+        <div class="viz-meta">
+          <span>Comparações: <b id="metaCompare">0</b></span>
+          <span>Trocas: <b id="metaSwap">0</b></span>
+          <span>Passo <b id="metaStep">0</b>/<b id="metaTotal">0</b></span>
+        </div>
+        <div class="step-note" id="stepNote">Carregue os números e aperte play.</div>
+        <div class="playback">
+          <button id="btnReset" aria-label="Reiniciar">⏮</button>
+          <button id="btnStep" aria-label="Passo a passo">⏭</button>
+          <button id="btnPlay" class="primary" aria-label="Play/Pause">▶</button>
+          <div class="speed-wrap">
+            <span style="width:auto;">Vel.</span>
+            <input type="range" id="speedRange" min="1" max="10" value="5">
+            <span id="speedLabel">5x</span>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--ink-soft)"></i> normal</span>
+          <span><i style="background:var(--amber)"></i> comparando</span>
+          <span><i style="background:var(--red)"></i> troca</span>
+          <span><i style="background:#7C4DA6"></i> pivô</span>
+          <span><i style="background:var(--pine)"></i> ordenado</span>
+        </div>
+      </div>
+
+      <div class="search-history">
+        <div class="hist-head">
+          <div class="hist-title">Histórico da ordenação</div>
+          <button class="copy-btn light" id="copySortHistory" type="button" aria-label="Copiar histórico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <div id="sortHistory"></div>
+      </div>
+    `;
+    main.appendChild(section);
+    initVisualizer();
+  }
+
+  function initVisualizer() {
+    const algoSelect = document.getElementById("algoSelect");
+    const arrayInput = document.getElementById("arrayInput");
+    const loadBtn = document.getElementById("loadBtn");
+    const randomBtn = document.getElementById("randomBtn");
+    const algoInfo = document.getElementById("algoInfo");
+    const barsEl = document.getElementById("bars");
+    const stepNote = document.getElementById("stepNote");
+    const metaCompare = document.getElementById("metaCompare");
+    const metaSwap = document.getElementById("metaSwap");
+    const metaStep = document.getElementById("metaStep");
+    const metaTotal = document.getElementById("metaTotal");
+    const btnPlay = document.getElementById("btnPlay");
+    const btnStep = document.getElementById("btnStep");
+    const btnReset = document.getElementById("btnReset");
+    const speedRange = document.getElementById("speedRange");
+    const speedLabel = document.getElementById("speedLabel");
+    const sortHistory = document.getElementById("sortHistory");
+
+    let steps = [];
+    let stepIdx = 0;
+    let playing = false;
+    let timer = null;
+    let compareCount = 0;
+    let swapCount = 0;
+    let currentArr = [];
+
+    function parseInput(text) {
+      return text.split(",")
+        .map(s => s.trim())
+        .filter(s => s.length > 0)
+        .map(Number)
+        .filter(n => !isNaN(n))
+        .slice(0, 30); // limite razoável para mobile
+    }
+
+    function updateAlgoInfo() {
+      const info = ALGO_INFO[algoSelect.value];
+      algoInfo.innerHTML = `<b>${info.name}</b> <span class="complexity-pill">${info.complexity}</span><p class="muted" style="margin-top:8px;">${info.desc}</p>`;
+    }
+
+    function loadArray(values) {
+      pause();
+      currentArr = values;
+      steps = SORTERS[algoSelect.value](currentArr);
+      stepIdx = 0;
+      compareCount = 0;
+      swapCount = 0;
+      metaTotal.textContent = steps.length - 1;
+      renderStep();
+    }
+
+    function renderStep() {
+      const step = steps[stepIdx];
+      const max = Math.max(...step.array, 1);
+      barsEl.innerHTML = "";
+      step.array.forEach((val, i) => {
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const heightPct = Math.max((val / max) * 100, 4);
+        bar.style.height = heightPct + "%";
+        if (step.sorted && step.sorted.includes(i)) bar.classList.add("sorted");
+        if (step.compare && step.compare.includes(i)) bar.classList.add("compare");
+        if (step.swap && step.swap.includes(i)) bar.classList.add("swap");
+        if (step.pivot === i) bar.classList.add("pivot");
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = val;
+        bar.appendChild(label);
+        barsEl.appendChild(bar);
+      });
+      stepNote.textContent = step.note;
+      metaStep.textContent = stepIdx;
+      metaCompare.textContent = compareCount;
+      metaSwap.textContent = swapCount;
+      btnStep.disabled = stepIdx >= steps.length - 1;
+
+      // Histórico acumulado: mostra todas as notas do passo 0 até o atual
+      sortHistory.innerHTML = "";
+      for (let k = 0; k <= stepIdx; k++) {
+        const line = document.createElement("div");
+        line.className = "hist-line";
+        line.textContent = `${k}. ${steps[k].note}`;
+        sortHistory.appendChild(line);
+      }
+      sortHistory.scrollTop = sortHistory.scrollHeight;
+    }
+
+    function stepForward() {
+      if (stepIdx >= steps.length - 1) { pause(); return; }
+      stepIdx++;
+      const step = steps[stepIdx];
+      if (step.compare) compareCount++;
+      if (step.swap) swapCount++;
+      renderStep();
+      if (stepIdx >= steps.length - 1) pause();
+    }
+
+    function play() {
+      if (playing) return;
+      if (stepIdx >= steps.length - 1) { stepIdx = 0; compareCount = 0; swapCount = 0; renderStep(); }
+      playing = true;
+      btnPlay.textContent = "❙❙";
+      const speed = Number(speedRange.value);
+      const delay = 650 - speed * 55; // 1->595ms .. 10->100ms
+      timer = setInterval(() => {
+        stepForward();
+        if (stepIdx >= steps.length - 1) pause();
+      }, Math.max(delay, 60));
+    }
+
+    function pause() {
+      playing = false;
+      btnPlay.textContent = "▶";
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function reset() {
+      pause();
+      stepIdx = 0;
+      compareCount = 0;
+      swapCount = 0;
+      renderStep();
+    }
+
+    loadBtn.addEventListener("click", () => {
+      const vals = parseInput(arrayInput.value);
+      if (vals.length < 2) {
+        stepNote.textContent = "Digite pelo menos 2 números separados por vírgula.";
+        return;
+      }
+      loadArray(vals);
+    });
+
+    randomBtn.addEventListener("click", () => {
+      const n = 7 + Math.floor(Math.random() * 4);
+      const vals = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 60));
+      arrayInput.value = vals.join(", ");
+      loadArray(vals);
+    });
+
+    algoSelect.addEventListener("change", () => {
+      updateAlgoInfo();
+      const vals = parseInput(arrayInput.value);
+      if (vals.length >= 2) loadArray(vals);
+    });
+
+    btnPlay.addEventListener("click", () => { playing ? pause() : play(); });
+    btnStep.addEventListener("click", () => { pause(); stepForward(); });
+    btnReset.addEventListener("click", reset);
+    speedRange.addEventListener("input", () => {
+      speedLabel.textContent = speedRange.value + "x";
+      if (playing) { pause(); play(); }
+    });
+
+    updateAlgoInfo();
+    loadArray(parseInput(arrayInput.value));
+    wireHistoryCopyButton("copySortHistory", "sortHistory");
+  }
+  function renderSearcher() {
+    const section = document.createElement("section");
+    section.className = "topic";
+    section.id = "topic-searcher";
+    section.innerHTML = `
+      <p class="eyebrow">Visualizador interativo</p>
+      <h2 class="topic-title">Veja a busca acontecendo</h2>
+      <p>Defina o array, escolha o tipo de busca e o valor procurado. Acompanhe passo a passo qual parte do array é descartada a cada comparação.</p>
+
+      <div class="sort-controls">
+        <select class="algo-select" id="searchAlgoSelect">
+          <option value="binary">Busca binária</option>
+          <option value="linear">Busca linear</option>
+        </select>
+        <input class="array-input" id="searchArrayInput" type="text" inputmode="numeric"
+               placeholder="Array ordenado, ex: 20,40,41,51,53,54,61,81,93,99"
+               value="20, 40, 41, 51, 53, 54, 61, 81, 93, 99">
+        <input class="array-input" id="searchTargetInput" type="text" inputmode="numeric"
+               placeholder="Número a procurar" value="93">
+        <div class="row-btns">
+          <button class="btn" id="searchLoadBtn">Buscar</button>
+          <button class="btn ghost" id="searchRandomBtn">Aleatório</button>
+        </div>
+      </div>
+
+      <div class="card" id="searchAlgoInfo"></div>
+
+      <div class="viz-stage">
+        <div class="search-cells" id="searchCells"></div>
+        <div class="playback">
+          <button id="sBtnReset" aria-label="Reiniciar">⏮</button>
+          <button id="sBtnStep" aria-label="Passo a passo">⏭</button>
+          <button id="sBtnPlay" class="primary" aria-label="Play/Pause">▶</button>
+          <div class="speed-wrap">
+            <span style="width:auto;">Vel.</span>
+            <input type="range" id="sSpeedRange" min="1" max="10" value="5">
+            <span id="sSpeedLabel">5x</span>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--pine-light); border:1px solid var(--line);"></i> área atual de busca</span>
+          <span><i style="background:var(--amber-light); border:1px solid var(--amber);"></i> posição do meio</span>
+          <span><i style="background:var(--paper-2); border:1px solid var(--line);"></i> parte descartada</span>
+          <span><i style="background:#DCEFE2; border:1px solid var(--pine);"></i> valor encontrado</span>
+        </div>
+      </div>
+
+      <div class="search-explain">
+        <b class="headline">Explicação do passo atual</b>
+        <p id="searchNote">Configure a busca e aperte play.</p>
+      </div>
+
+      <div class="search-history">
+        <div class="hist-head">
+          <div class="hist-title">Histórico</div>
+          <button class="copy-btn light" id="copySearchHistory" type="button" aria-label="Copiar histórico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copiar</span>
+          </button>
+        </div>
+        <div id="searchHistory"></div>
+      </div>
+    `;
+    main.appendChild(section);
+    initSearcher();
+  }
+
+  function initSearcher() {
+    const algoSelect = document.getElementById("searchAlgoSelect");
+    const arrayInput = document.getElementById("searchArrayInput");
+    const targetInput = document.getElementById("searchTargetInput");
+    const loadBtn = document.getElementById("searchLoadBtn");
+    const randomBtn = document.getElementById("searchRandomBtn");
+    const algoInfo = document.getElementById("searchAlgoInfo");
+    const cellsEl = document.getElementById("searchCells");
+    const noteEl = document.getElementById("searchNote");
+    const historyEl = document.getElementById("searchHistory");
+    const btnPlay = document.getElementById("sBtnPlay");
+    const btnStep = document.getElementById("sBtnStep");
+    const btnReset = document.getElementById("sBtnReset");
+    const speedRange = document.getElementById("sSpeedRange");
+    const speedLabel = document.getElementById("sSpeedLabel");
+
+    let steps = [];
+    let stepIdx = 0;
+    let playing = false;
+    let timer = null;
+    let currentArr = [];
+
+    function parseInput(text) {
+      return text.split(",")
+        .map(s => s.trim())
+        .filter(s => s.length > 0)
+        .map(Number)
+        .filter(n => !isNaN(n))
+        .slice(0, 16); // array menor — células são maiores que barras
+    }
+
+    function updateAlgoInfo() {
+      const info = SEARCH_INFO[algoSelect.value];
+      algoInfo.innerHTML = `<b>${info.name}</b> <span class="complexity-pill">${info.complexity}</span><p class="muted" style="margin-top:8px;">${info.desc}</p>`;
+    }
+
+    function loadSearch() {
+      pause();
+      let vals = parseInput(arrayInput.value);
+      if (vals.length < 1) {
+        noteEl.textContent = "Digite pelo menos 1 número separado por vírgula.";
+        return;
+      }
+      if (algoSelect.value === "binary") {
+        vals = vals.slice().sort((a, b) => a - b);
+        arrayInput.value = vals.join(", ");
+      }
+      const target = Number(targetInput.value);
+      if (isNaN(target)) {
+        noteEl.textContent = "Digite um número válido para buscar.";
+        return;
+      }
+      currentArr = vals;
+      steps = SEARCHERS[algoSelect.value](currentArr, target);
+      stepIdx = 0;
+      renderStep();
+    }
+
+    function renderStep() {
+      const step = steps[stepIdx];
+      cellsEl.innerHTML = "";
+      step.array.forEach((val, i) => {
+        const cell = document.createElement("div");
+        cell.className = "scell";
+        if (step.discarded.includes(i)) cell.classList.add("discarded");
+        else if (step.active.includes(i)) cell.classList.add("active");
+        if (step.mid === i) cell.classList.add("mid");
+        if (step.compareIdx === i) cell.classList.add("compare");
+        if (step.foundIdx === i) cell.classList.add("found");
+        cell.innerHTML = `<div class="box">${val}</div><div class="idx">índice ${i}</div>`;
+        cellsEl.appendChild(cell);
+      });
+      noteEl.textContent = step.note;
+
+      // Histórico acumulado até o passo atual
+      historyEl.innerHTML = "";
+      for (let k = 0; k <= stepIdx; k++) {
+        const line = document.createElement("div");
+        line.className = "hist-line";
+        line.textContent = steps[k].note;
+        historyEl.appendChild(line);
+      }
+      historyEl.scrollTop = historyEl.scrollHeight;
+
+      btnStep.disabled = stepIdx >= steps.length - 1;
+    }
+
+    function stepForward() {
+      if (stepIdx >= steps.length - 1) { pause(); return; }
+      stepIdx++;
+      renderStep();
+      if (stepIdx >= steps.length - 1) pause();
+    }
+
+    function play() {
+      if (playing) return;
+      if (stepIdx >= steps.length - 1) { stepIdx = 0; renderStep(); }
+      playing = true;
+      btnPlay.textContent = "❙❙";
+      const speed = Number(speedRange.value);
+      const delay = 1400 - speed * 110; // passos de busca são mais densos em texto — ritmo mais lento que o sort
+      timer = setInterval(() => {
+        stepForward();
+        if (stepIdx >= steps.length - 1) pause();
+      }, Math.max(delay, 150));
+    }
+
+    function pause() {
+      playing = false;
+      btnPlay.textContent = "▶";
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function reset() {
+      pause();
+      stepIdx = 0;
+      renderStep();
+    }
+
+    loadBtn.addEventListener("click", loadSearch);
+
+    randomBtn.addEventListener("click", () => {
+      const n = 8 + Math.floor(Math.random() * 5);
+      const set = new Set();
+      while (set.size < n) set.add(1 + Math.floor(Math.random() * 99));
+      const vals = [...set].sort((a, b) => a - b);
+      arrayInput.value = vals.join(", ");
+      const target = Math.random() < 0.7
+        ? vals[Math.floor(Math.random() * vals.length)] // 70% das vezes garante que existe
+        : 1 + Math.floor(Math.random() * 99);
+      targetInput.value = target;
+      loadSearch();
+    });
+
+    algoSelect.addEventListener("change", () => {
+      updateAlgoInfo();
+      loadSearch();
+    });
+
+    btnPlay.addEventListener("click", () => { playing ? pause() : play(); });
+    btnStep.addEventListener("click", () => { pause(); stepForward(); });
+    btnReset.addEventListener("click", reset);
+    speedRange.addEventListener("input", () => {
+      speedLabel.textContent = speedRange.value + "x";
+      if (playing) { pause(); play(); }
+    });
+
+    updateAlgoInfo();
+    loadSearch();
+    wireHistoryCopyButton("copySearchHistory", "searchHistory");
+  }
+
+  // ---------------- Botões de copiar em todos os blocos de código ----------------
+  function addCopyButtons() {
+    document.querySelectorAll("main pre").forEach(pre => {
+      if (pre.dataset.copyReady) return; // evita duplicar se a função rodar de novo
+      pre.dataset.copyReady = "true";
+
+      const btn = document.createElement("button");
+      btn.className = "copy-btn";
+      btn.type = "button";
+      btn.innerHTML = `${COPY_ICON}<span>Copiar</span>`;
+      btn.setAttribute("aria-label", "Copiar código");
+
+      btn.addEventListener("click", () => {
+        const code = pre.innerText; // innerText resolve as tags de syntax highlight, pega só o texto visível
+        copyTextWithFeedback(code, btn, "Copiar", "Copiado");
+      });
+
+      pre.appendChild(btn);
+    });
+  }
+
+  // ---------------- Boot ----------------
+  buildNav();
+  renderVisualizer();
+  renderSearcher();
+  renderTopics();
+  addCopyButtons();
+})();
+
+</script>
+</body>
+</html>
